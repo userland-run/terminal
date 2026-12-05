@@ -18,6 +18,10 @@ permissions:
 jobs:
   playwright-e2e:
     runs-on: ubuntu-latest
+    env:
+      # The nano release the terminal runs on: its host JS (the @container
+      # checkout) and its busybox-bundled wasm.
+      NANO_REF: v1.0.0-rc.4
     steps:
       # The terminal checkout. Place it under terminal/ so the sibling nano/
       # checkout below resolves the @container vite alias (../nano/runners/riscv/host).
@@ -32,6 +36,8 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: userland-run/nano
+          # The host JS and the wasm below must speak the same ABI: one nano release for both.
+          ref: ${{ env.NANO_REF }}
           path: nano
 
       # src/preview.ts imports @sdk → ../sdk/dist/index.js (vite.config.ts),
@@ -69,7 +75,7 @@ jobs:
       # build — vite copies it to /nano.wasm, which main.ts boots.
       - name: Fetch nano runtime (busybox-bundled) into public/
         working-directory: terminal
-        run: curl -fsSL --create-dirs "https://github.com/userland-run/nano/releases/download/v0.3.0/nano.busybox.wasm" -o public/nano.wasm
+        run: curl -fsSL --create-dirs "https://github.com/userland-run/nano/releases/download/${NANO_REF}/nano.busybox.wasm" -o public/nano.wasm
 
       - name: Run Playwright (writes userland-results.json via the reporter)
         working-directory: terminal
