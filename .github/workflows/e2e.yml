@@ -21,7 +21,7 @@ jobs:
     env:
       # The nano release the terminal runs on: its host JS (the @container
       # checkout) and its busybox-bundled wasm.
-      NANO_REF: v1.0.0-rc.4
+      NANO_REF: v1.0.0-rc.5
     steps:
       # The terminal checkout. Place it under terminal/ so the sibling nano/
       # checkout below resolves the @container vite alias (../nano/runners/riscv/host).
